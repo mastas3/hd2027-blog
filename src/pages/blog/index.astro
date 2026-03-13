@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import PostCard from '../../components/PostCard.astro';
+import { SITE_TITLE } from '../../consts';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title="All Posts"
+			description="All Human Design articles, transit forecasts, gate analyses, and guides."
+		/>
+	</head>
+	<body>
+		<Header />
+		<main class="container">
+			<section style="padding: 3rem 0 1rem;">
+				<h1 style="font-size: 2.25rem; margin-bottom: 0.5rem;">All Posts</h1>
+				<p style="color: var(--text-muted); margin-bottom: 2rem;">
+					{posts.length} articles &mdash; transits, gate analyses, deep dives, and more.
+				</p>
+			</section>
+			<div class="post-grid">
+				{posts.map(post => <PostCard post={post} />)}
+			</div>
+		</main>
+		<Footer />
+	</body>
+</html>

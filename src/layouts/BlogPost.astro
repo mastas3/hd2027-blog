@@ -1,0 +1,130 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import Header from '../components/Header.astro';
+import { CATEGORIES, SITE_URL } from '../consts';
+
+type Props = CollectionEntry<'blog'>['data'] & { slug?: string };
+
+const { title, description, pubDate, updatedDate, category, tags, slug } = Astro.props;
+const categoryInfo = CATEGORIES[category];
+
+// Reading time estimate
+const html = await Astro.slots.render('default');
+const words = html.replace(/<[^>]*>/g, '').split(/\s+/).length;
+const readingTime = Math.max(1, Math.ceil(words / 200));
+
+// Share URLs
+const pageUrl = `${SITE_URL}/blog/${slug}/`;
+const twitterUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(title)}`;
+const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(title)}`;
+
+// JSON-LD structured data
+const jsonLd = {
+	"@context": "https://schema.org",
+	"@type": "BlogPosting",
+	"headline": title,
+	"description": description,
+	"datePublished": pubDate.toISOString(),
+	...(updatedDate && { "dateModified": updatedDate.toISOString() }),
+	"url": pageUrl,
+	"author": {
+		"@type": "Organization",
+		"name": "HD2027",
+		"url": SITE_URL,
+	},
+	"publisher": {
+		"@type": "Organization",
+		"name": "HD2027",
+		"url": SITE_URL,
+	},
+	"mainEntityOfPage": {
+		"@type": "WebPage",
+		"@id": pageUrl,
+	},
+};
+---
+
+<html lang="en">
+	<head>
+		<BaseHead
+			title={title}
+			description={description}
+			type="article"
+			publishedDate={pubDate}
+			modifiedDate={updatedDate}
+		/>
+		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+	</head>
+	<body>
+		<Header />
+		<main class="container">
+			<article>
+				<header class="post-header">
+					<a href="/blog/" class="back-link">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+							<polyline points="15 18 9 12 15 6"/>
+						</svg>
+						All posts
+					</a>
+					<div class="post-meta">
+						<span class="category-badge" data-cat={category}>
+							<span class="dot" aria-hidden="true"></span>
+							{categoryInfo.label}
+						</span>
+						<span class="separator">|</span>
+						<FormattedDate date={pubDate} />
+						<span class="separator">|</span>
+						<span class="reading-time">{readingTime} min read</span>
+					</div>
+					<h1>{title}</h1>
+					{updatedDate && (
+						<p class="reading-time">
+							Updated <FormattedDate date={updatedDate} />
+						</p>
+					)}
+					{tags.length > 0 && (
+						<div class="tag-list">
+							{tags.map(tag => <span class="tag">{tag}</span>)}
+						</div>
+					)}
+				</header>
+
+				<div class="prose">
+					<slot />
+				</div>
+
+				<div class="prose">
+					<div class="share-buttons">
+						<span style="color: var(--text-dim); font-size: 0.85rem; align-self: center;">Share:</span>
+						<a href={twitterUrl} target="_blank" rel="noopener noreferrer" class="share-btn">
+							Twitter / X
+						</a>
+						<a href={telegramUrl} target="_blank" rel="noopener noreferrer" class="share-btn">
+							Telegram
+						</a>
+						<button class="share-btn" id="copy-link-btn" data-url={pageUrl}>
+							Copy link
+						</button>
+					</div>
+				</div>
+			</article>
+		</main>
+		<Footer />
+
+		<script>
+			const btn = document.getElementById('copy-link-btn');
+			if (btn) {
+				btn.addEventListener('click', async () => {
+					const url = btn.getAttribute('data-url') || window.location.href;
+					await navigator.clipboard.writeText(url);
+					const original = btn.textContent;
+					btn.textContent = 'Copied!';
+					setTimeout(() => { btn.textContent = original; }, 2000);
+				});
+			}
+		</script>
+	</body>
+</html>

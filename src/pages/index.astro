@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import Header from '../components/Header.astro';
+import PostCard from '../components/PostCard.astro';
+import { CATEGORIES, SITE_DESCRIPTION, SITE_TITLE, SITE_URL, TELEGRAM_CHANNEL } from '../consts';
+
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const featured = allPosts[0];
+const recentPosts = allPosts.slice(1, 7);
+
+// JSON-LD for homepage
+const jsonLd = {
+	"@context": "https://schema.org",
+	"@type": "WebSite",
+	"name": SITE_TITLE,
+	"description": SITE_DESCRIPTION,
+	"url": SITE_URL,
+};
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+	</head>
+	<body>
+		<Header />
+		<main class="container">
+			<!-- Hero -->
+			<section class="hero">
+				<h1>Human Design Daily</h1>
+				<p class="tagline">
+					Understand the cosmic energies shaping each day. Transit forecasts, gate analyses,
+					and deep dives into the Human Design system.
+				</p>
+			</section>
+
+			<!-- Featured Post -->
+			{featured && (
+				<section class="page-section">
+					<article class="featured-post">
+						<p class="featured-label">Latest</p>
+						<div class="card-meta" style="margin-bottom: 0.75rem;">
+							<span class="category-badge" data-cat={featured.data.category}>
+								<span class="dot" aria-hidden="true"></span>
+								{CATEGORIES[featured.data.category].label}
+							</span>
+							<span class="card-date"><FormattedDate date={featured.data.pubDate} /></span>
+						</div>
+						<h2><a href={`/blog/${featured.id}/`}>{featured.data.title}</a></h2>
+						<p class="excerpt">{featured.data.description}</p>
+					</article>
+				</section>
+			)}
+
+			<!-- Recent Posts -->
+			{recentPosts.length > 0 && (
+				<section class="page-section">
+					<div class="section-header">
+						<h2>Recent Posts</h2>
+						<a href="/blog/">View all &rarr;</a>
+					</div>
+					<div class="post-grid">
+						{recentPosts.map(post => <PostCard post={post} />)}
+					</div>
+				</section>
+			)}
+
+			<!-- Telegram CTA -->
+			<section class="cta-section">
+				<h2>Get Daily Updates</h2>
+				<p>
+					Join our Telegram channel for daily gate analyses, transit forecasts,
+					and Human Design insights delivered straight to your phone.
+				</p>
+				<a href={TELEGRAM_CHANNEL} target="_blank" rel="noopener" class="cta-button">
+					Join on Telegram
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<line x1="7" y1="17" x2="17" y2="7"/>
+						<polyline points="7 7 17 7 17 17"/>
+					</svg>
+				</a>
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>

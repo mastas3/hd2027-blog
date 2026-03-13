@@ -1,0 +1,82 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { TELEGRAM_CHANNEL, SITE_URL } from '../consts';
+
+const jsonLd = {
+	"@context": "https://schema.org",
+	"@type": "AboutPage",
+	"name": "About HD2027",
+	"url": `${SITE_URL}/about/`,
+	"description": "HD2027 delivers daily Human Design transit forecasts, gate analyses, and deep dives into the mechanics of consciousness.",
+};
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title="About"
+			description="HD2027 delivers daily Human Design transit forecasts, gate analyses, and deep dives into the mechanics of consciousness."
+		/>
+		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+	</head>
+	<body>
+		<Header />
+		<main class="container">
+			<div class="about-content prose">
+				<h1>About HD2027</h1>
+
+				<p>
+					<strong>HD2027</strong> is a daily Human Design intelligence platform. We publish
+					transit forecasts, gate-of-the-day analyses, event readings through the lens of
+					the Human Design system, and deep dives into the mechanics that shape our lives.
+				</p>
+
+				<h2>What is Human Design?</h2>
+				<p>
+					Human Design is a synthesis of ancient and modern sciences &mdash; the I-Ching,
+					Kabbalah, the Hindu-Brahmin chakra system, astrology, and quantum physics &mdash;
+					into a single system that maps the energetic blueprint you were born with.
+				</p>
+				<p>
+					Your Human Design chart (called a BodyGraph) reveals your Type, Strategy, Authority,
+					Profile, defined and undefined centers, gates, and channels. Together, these create
+					a unique map of how you're designed to make decisions, interact with others,
+					and navigate life.
+				</p>
+
+				<h2>Why 2027?</h2>
+				<p>
+					According to Ra Uru Hu, the founder of Human Design, 2027 marks a pivotal
+					mutation in human consciousness &mdash; the shift from the Cross of Planning
+					to the Cross of the Sleeping Phoenix. This transition affects how humanity
+					organizes, cooperates, and survives.
+				</p>
+				<p>
+					We are already living in the approach to this shift. HD2027 tracks the daily
+					transits and cosmic weather as we move through this transformative period,
+					helping you understand the energies at play.
+				</p>
+
+				<h2>What We Publish</h2>
+				<ul>
+					<li><strong>Gate of the Day</strong> &mdash; the Sun gate active today, its line, I-Ching connection, and how it affects each Type</li>
+					<li><strong>Daily Transit Forecasts</strong> &mdash; planetary positions through the gates, channel activations, and practical guidance</li>
+					<li><strong>Weekly Overviews</strong> &mdash; the major energetic themes for the week ahead</li>
+					<li><strong>Deep Dives</strong> &mdash; articles exploring specific gates, channels, authorities, and Human Design mechanics</li>
+					<li><strong>Event Analysis</strong> &mdash; world events analyzed through the Human Design transit field</li>
+				</ul>
+
+				<h2>Stay Connected</h2>
+				<p>
+					Join our <a href={TELEGRAM_CHANNEL} target="_blank" rel="noopener">Telegram channel</a>
+					for daily updates delivered to your phone. You can also subscribe via
+					<a href="/rss.xml">RSS</a>.
+				</p>
+			</div>
+		</main>
+		<Footer />
+	</body>
+</html>

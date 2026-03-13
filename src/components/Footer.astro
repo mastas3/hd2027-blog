@@ -1,0 +1,15 @@
+---
+import { TELEGRAM_CHANNEL } from '../consts';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+	<div class="footer-inner">
+		<p class="footer-text">&copy; {year} HD2027. Human Design insights, daily.</p>
+		<ul class="footer-links">
+			<li><a href="/about/">About</a></li>
+			<li><a href="/rss.xml">RSS</a></li>
+			<li><a href={TELEGRAM_CHANNEL} target="_blank" rel="noopener">Telegram</a></li>
+		</ul>
+	</div>
+</footer>
